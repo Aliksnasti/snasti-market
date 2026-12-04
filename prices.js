@@ -93,3 +93,60 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 });
+// === НОВОГОДНИЙ СНЕГ НА САЙТЕ ===
+(function() {
+    function initSnow() {
+        const snowContainer = document.createElement('div');
+        snowContainer.id = 'new-year-snow';
+        snowContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;overflow:hidden;';
+        document.body.appendChild(snowContainer);
+
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes snowfall {
+                0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 1; }
+                50% { transform: translateY(50vh) translateX(15px) rotate(180deg); }
+                100% { transform: translateY(105vh) translateX(-15px) rotate(360deg); opacity: 0.3; }
+            }
+            .snowflake-item {
+                position: absolute;
+                top: -30px;
+                color: #ffffff;
+                user-select: none;
+                text-shadow: 0 0 5px rgba(52, 152, 219, 0.8), 0 0 2px rgba(0, 0, 0, 0.5);
+                animation-name: snowfall;
+                animation-timing-function: linear;
+                animation-iteration-count: infinite;
+            }
+        `;
+        document.head.appendChild(style);
+
+        const flakesCount = window.innerWidth < 768 ? 25 : 45; // На телефонах чуть меньше для плавности
+        const symbols = ['❄', '❅', '❆', '•'];
+
+        for (let i = 0; i < flakesCount; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake-item';
+            flake.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            const size = Math.random() * 14 + 10; // Размер от 10px до 24px
+            const left = Math.random() * 100; // Позиция по горизонтали
+            const duration = Math.random() * 7 + 6; // Скорость падения от 6 до 13 сек
+            const delay = Math.random() * 10; // Задержка старта
+
+            flake.style.left = left + 'vw';
+            flake.style.fontSize = size + 'px';
+            flake.style.opacity = (Math.random() * 0.6 + 0.4).toFixed(2);
+            flake.style.animationDuration = duration + 's';
+            flake.style.animationDelay = '-' + delay + 's';
+
+            snowContainer.appendChild(flake);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSnow);
+    } else {
+        initSnow();
+    }
+})();
