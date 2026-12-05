@@ -150,3 +150,82 @@ document.addEventListener("DOMContentLoaded", function() {
         initSnow();
     }
 })();
+// === НОВОГОДНИЙ ДИЗАЙН: ШАПКА САНТЫ НА ЛОГОТИП И ХВОЙНО-ЗОЛОТЫЕ КНОПКИ ===
+(function() {
+    function applyNewYearStyle() {
+        // 1. Добавляем праздничные стили для кнопок и шапки Санты
+        const nyStyle = document.createElement('style');
+        nyStyle.innerHTML = `
+            /* Обертка для логотипа с шапкой */
+            .ny-logo-wrapper {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+            }
+            .ny-santa-hat {
+                position: absolute;
+                top: -11px;
+                left: -9px;
+                width: 28px;
+                height: 28px;
+                transform: rotate(-18deg);
+                pointer-events: none;
+                z-index: 5;
+                filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+            }
+
+            /* Праздничный хвойный зеленый с золотистой обводкой для кнопок покупки */
+            .btn-buy,
+            .modal-content .btn {
+                background: linear-gradient(135deg, #0b3d20 0%, #166534 55%, #0f5132 100%) !important;
+                border: 1.5px solid #f1c40f !important;
+                color: #ffffff !important;
+                box-shadow: 0 3px 8px rgba(11, 61, 32, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+                transition: all 0.2s ease !important;
+            }
+            .btn-buy:hover,
+            .modal-content .btn:hover {
+                background: linear-gradient(135deg, #14532d 0%, #15803d 55%, #166534 100%) !important;
+                border-color: #ffe066 !important;
+                box-shadow: 0 4px 12px rgba(241, 196, 15, 0.45) !important;
+                transform: translateY(-1px);
+            }
+            .btn-buy:active,
+            .modal-content .btn:active {
+                transform: scale(0.98);
+            }
+        `;
+        document.head.appendChild(nyStyle);
+
+        // 2. Надеваем шапку Санты на иконку логотипа
+        const logoIcon = document.querySelector('.logo-icon');
+        if (logoIcon && !logoIcon.parentElement.classList.contains('ny-logo-wrapper')) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'ny-logo-wrapper';
+            logoIcon.parentNode.insertBefore(wrapper, logoIcon);
+            wrapper.appendChild(logoIcon);
+
+            const hatSvg = document.createElement('span');
+            hatSvg.className = 'ny-santa-hat';
+            hatSvg.innerHTML = `
+                <svg viewBox="0 0 64 64" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Красный колпак -->
+                    <path d="M12 44 C14 22, 34 10, 52 16 C46 22, 44 30, 48 44 Z" fill="#d62828" stroke="#9b1b1b" stroke-width="1.5"/>
+                    <!-- Загнутый кончик -->
+                    <path d="M48 15 C55 16, 59 22, 56 28 C53 26, 49 23, 47 21 Z" fill="#b91c1c"/>
+                    <!-- Белый помпон -->
+                    <circle cx="56" cy="29" r="5.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+                    <!-- Белая меховая опушка -->
+                    <rect x="8" y="41" width="44" height="10" rx="5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                </svg>
+            `;
+            wrapper.appendChild(hatSvg);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyNewYearStyle);
+    } else {
+        applyNewYearStyle();
+    }
+})();
