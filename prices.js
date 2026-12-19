@@ -187,7 +187,7 @@
             }
         }
 
-        // 2. Экран (id: 3) — убираем ячейку 50мм, обновляем подпись и живую цену при выборе
+        // 2. Экран (id: 3) — убираем ячейку 50мм, гарантируем наличие 45мм, обновляем подпись и живую цену
         const ekranCard = document.querySelector('.product-card[data-id="3"]');
         const ekranSelect = document.getElementById('mesh-select-3');
         const defaultWholesaleText = isRu
@@ -195,9 +195,18 @@
             : `(опт: ${NEW_PRICES.ekranStandardWholesale} / ${NEW_PRICES.ekranSmallMeshWholesale} грн від 20шт)`;
 
         if (ekranSelect) {
+            let has45 = false;
             Array.from(ekranSelect.options).forEach(opt => {
                 if (opt.value.includes('50')) opt.remove();
+                if (opt.value.includes('45')) has45 = true;
             });
+
+            if (!has45) {
+                const opt45 = document.createElement('option');
+                opt45.value = '45мм';
+                opt45.textContent = '45 мм';
+                ekranSelect.appendChild(opt45);
+            }
 
             ekranSelect.addEventListener('change', function() {
                 if (!ekranCard) return;
