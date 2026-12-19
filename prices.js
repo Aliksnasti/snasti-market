@@ -1,99 +1,6 @@
 // =========================================================================
-// prices.js — ЄДИНИЙ ЦЕНТР КЕРУВАННЯ ЦІНАМИ SNASTI-MARKET
-// Зміна ціни тут автоматично оновлює її на всіх посадочних сторінках,
-// у картках товарів, у модальних вікнах та в розрахунках кошика!
+// 1. НОВОГОДНИЙ СНЕГ НА САЙТЕ
 // =========================================================================
-
-const SITE_PRICES = {
-    1:  { price: 280 },                                                         // Ятір раколовка (40см х 80см)
-    2:  { price: 420 },                                                         // Ятір раколовка (50см х 100см)
-    3:  { price: 130, wholesalePrice: 90,  wholesaleQty: 20 },                  // Екран риболовний (1м х 1м)
-    4:  { price: 80,  wholesalePrice: 50,  wholesaleQty: 20 },                  // Сітка доріжка (7м х 1.6м)
-    5:  { price: 140, wholesalePrice: 90,  wholesaleQty: 20 },                  // Сітка доріжка «Профі» (7м х 1.6м)
-    6:  { price: 600 },                                                         // Дуги на павук (1.5м х 1.5м)
-    7:  { price: 80 },                                                          // Косинка риболовна (1м х 1м)
-    8:  { price: 110, wholesalePrice: 80,  wholesaleQty: 20 },                  // Снасть донна «Гума» комплект
-    9:  { price: 650 },                                                         // Дуги на павук (2м х 2м) з хрестовиною
-    10: { price: 800 },                                                         // Дуги на павук (2.5м х 2.5м) з хрестовиною
-    11: { price: 850 },                                                         // Дуги на павук (3м х 3м) з хрестовиною
-    12: { price: 180 },                                                         // Павук риболовний (2м х 2м) Жилка
-    13: { price: 320 },                                                         // Павук риболовний (2.5м х 2.5м) Жилка
-    14: { price: 360 },                                                         // Павук риболовний (3м х 3м) Жилка
-    15: { price: 180 },                                                         // Павук риболовний (2м х 2м) Нитка
-    16: { price: 360 },                                                         // Павук риболовний (3м х 3м) Нитка
-    17: { price: 50 },                                                          // Полотно на екран (1м х 1м)
-    18: { price: 400 },                                                         // Сітка тристінна (50м х 1.5м)
-    19: { price: 820 },                                                         // Сітка тристінна (100м х 1.8м)
-    20: { price: 1040 },                                                        // Сітка тристінна (100м х 3м)
-    21: { price: 620 },                                                         // Сітка одностінна (100м х 3м)
-    22: { price: 420 },                                                         // Сітка «Фінка» одностінна (30м х 1.8м)
-    23: { price: 220 },                                                         // Раколовка-парасолька (6 входів)
-    24: { price: 240 },                                                         // Раколовка-парасолька (8 входів)
-    25: { price: 260 },                                                         // Раколовка-парасолька (10 входів)
-    26: { price: 3 },                                                           // Груз сітковий затискний (16г)
-    27: { price: 420 },                                                         // Раколовка-гармошка (25х30см, 3.5м)
-    28: { price: 1450 },                                                        // Торпеда для протягування сіток під кригою
-    29: { price: 1200 },                                                        // Сітка-парашут (Діаметр 3.6м)
-    30: { price: 1400 },                                                        // Сітка-парашут (Діаметр 4.2м)
-    31: { price: 1600 },                                                        // Сітка-парашут (Діаметр 5.0м)
-    32: { price: 400 },                                                         // Сітка одностінна (100м х 1.8м)
-    33: { price: 180 }                                                          // Гума риболовна (амортизатор 100м)
-};
-
-// =========================================================================
-// АВТОМАТИЧНИЙ ОБРОБНИК (Працює при завантаженні будь-якої сторінки)
-// =========================================================================
-document.addEventListener("DOMContentLoaded", function() {
-    for (let id in SITE_PRICES) {
-        const item = SITE_PRICES[id];
-
-        // 1. Оновлюємо ціни у внутрішньому масиві productsData (для роботи кошика)
-        if (typeof productsData !== 'undefined' && productsData[id]) {
-            productsData[id].price = item.price;
-            if (item.wholesalePrice) {
-                productsData[id].wholesalePrice = item.wholesalePrice;
-                productsData[id].wholesaleQty = item.wholesaleQty;
-                productsData[id].isWholesale = true;
-            }
-        }
-
-        // 2. Оновлюємо ціну у картці товару та атрибут data-price (для роботи фільтра цін)
-        const card = document.querySelector(`.product-card[data-id="${id}"]`);
-        if (card) {
-            card.setAttribute('data-price', item.price);
-            const priceEl = card.querySelector('.price');
-            if (priceEl) {
-                if (item.wholesalePrice) {
-                    priceEl.innerHTML = `${item.price} грн <span class="wholesale-info">(опт: ${item.wholesalePrice} грн від ${item.wholesaleQty}шт)</span>`;
-                } else {
-                    priceEl.innerHTML = `${item.price} грн`;
-                }
-            }
-        }
-
-        // 3. Оновлюємо ціну в модальних вікнах "Детальніше" (для українських та російських версій)
-        const modal = document.getElementById(`details-modal-${id}`);
-        if (modal) {
-            const priceParagraphs = modal.querySelectorAll('p');
-            priceParagraphs.forEach(p => {
-                if (p.innerHTML.includes('Ціна:') || p.innerHTML.includes('Цена:') || p.innerHTML.includes('Роздрібна ціна:') || p.innerHTML.includes('Розничная цена:')) {
-                    const isUk = p.innerHTML.includes('Ціна:') || p.innerHTML.includes('Роздрібна ціна:');
-                    const label = isUk ? 'Ціна:' : 'Цена:';
-                    
-                    if (item.wholesalePrice) {
-                        const wholesaleLabel = isUk ? 'Оптова ціна:' : 'Оптовая цена:';
-                        const retailLabel = isUk ? 'Роздрібна ціна:' : 'Розничная цена:';
-                        const fromQtyLabel = isUk ? 'при замовленні від' : 'при заказе от';
-                        p.innerHTML = `<strong>${retailLabel}</strong> ${item.price} грн. <br><strong>${wholesaleLabel}</strong> ${item.wholesalePrice} грн (${fromQtyLabel} ${item.wholesaleQty} шт).`;
-                    } else {
-                        p.innerHTML = `<strong>${label}</strong> ${item.price} грн.`;
-                    }
-                }
-            });
-        }
-    }
-});
-// === НОВОГОДНИЙ СНЕГ НА САЙТЕ ===
 (function() {
     function initSnow() {
         const snowContainer = document.createElement('div');
@@ -121,18 +28,18 @@ document.addEventListener("DOMContentLoaded", function() {
         `;
         document.head.appendChild(style);
 
-        const flakesCount = window.innerWidth < 768 ? 25 : 45; // На телефонах чуть меньше для плавности
+        const flakesCount = window.innerWidth < 768 ? 25 : 45;
         const symbols = ['❄', '❅', '❆', '•'];
 
         for (let i = 0; i < flakesCount; i++) {
             const flake = document.createElement('div');
             flake.className = 'snowflake-item';
             flake.innerText = symbols[Math.floor(Math.random() * symbols.length)];
-            
-            const size = Math.random() * 14 + 10; // Размер от 10px до 24px
-            const left = Math.random() * 100; // Позиция по горизонтали
-            const duration = Math.random() * 7 + 6; // Скорость падения от 6 до 13 сек
-            const delay = Math.random() * 10; // Задержка старта
+
+            const size = Math.random() * 14 + 10;
+            const left = Math.random() * 100;
+            const duration = Math.random() * 7 + 6;
+            const delay = Math.random() * 10;
 
             flake.style.left = left + 'vw';
             flake.style.fontSize = size + 'px';
@@ -150,13 +57,14 @@ document.addEventListener("DOMContentLoaded", function() {
         initSnow();
     }
 })();
-// === НОВОГОДНИЙ ДИЗАЙН: ШАПКА САНТЫ НА ЛОГОТИП И ХВОЙНО-ЗОЛОТЫЕ КНОПКИ ===
+
+// =========================================================================
+// 2. НОВОГОДНИЙ ДИЗАЙН: ШАПКА САНТЫ НА ЛОГОТИП И ХВОЙНО-ЗОЛОТЫЕ КНОПКИ
+// =========================================================================
 (function() {
     function applyNewYearStyle() {
-        // 1. Добавляем праздничные стили для кнопок и шапки Санты
         const nyStyle = document.createElement('style');
         nyStyle.innerHTML = `
-            /* Обертка для логотипа с шапкой */
             .ny-logo-wrapper {
                 position: relative;
                 display: inline-flex;
@@ -173,8 +81,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 z-index: 5;
                 filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
             }
-
-            /* Праздничный хвойный зеленый с золотистой обводкой для кнопок покупки */
             .btn-buy,
             .modal-content .btn {
                 background: linear-gradient(135deg, #0b3d20 0%, #166534 55%, #0f5132 100%) !important;
@@ -197,7 +103,6 @@ document.addEventListener("DOMContentLoaded", function() {
         `;
         document.head.appendChild(nyStyle);
 
-        // 2. Надеваем шапку Санты на иконку логотипа
         const logoIcon = document.querySelector('.logo-icon');
         if (logoIcon && !logoIcon.parentElement.classList.contains('ny-logo-wrapper')) {
             const wrapper = document.createElement('span');
@@ -209,13 +114,9 @@ document.addEventListener("DOMContentLoaded", function() {
             hatSvg.className = 'ny-santa-hat';
             hatSvg.innerHTML = `
                 <svg viewBox="0 0 64 64" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Красный колпак -->
                     <path d="M12 44 C14 22, 34 10, 52 16 C46 22, 44 30, 48 44 Z" fill="#d62828" stroke="#9b1b1b" stroke-width="1.5"/>
-                    <!-- Загнутый кончик -->
                     <path d="M48 15 C55 16, 59 22, 56 28 C53 26, 49 23, 47 21 Z" fill="#b91c1c"/>
-                    <!-- Белый помпон -->
                     <circle cx="56" cy="29" r="5.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-                    <!-- Белая меховая опушка -->
                     <rect x="8" y="41" width="44" height="10" rx="5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
                 </svg>
             `;
@@ -227,5 +128,371 @@ document.addEventListener("DOMContentLoaded", function() {
         document.addEventListener('DOMContentLoaded', applyNewYearStyle);
     } else {
         applyNewYearStyle();
+    }
+})();
+
+// =========================================================================
+// 3. ОБНОВЛЕНИЕ ЦЕН, ЯЧЕЕК ЭКРАНОВ И УМНОГО ПЕРЕСЧЕТА ОПТА В КОРЗИНЕ
+// =========================================================================
+(function() {
+    const NEW_PRICES = {
+        ekranSmallMesh: 190,           // Экран 1х1м: ячейки 14, 16, 18 мм (розница)
+        ekranSmallMeshWholesale: 120,  // Экран 1х1м: ячейки 14, 16, 18 мм (опт от 20 шт)
+        ekranStandardMesh: 150,        // Экран 1х1м: ячейки 20 - 45 мм (розница)
+        ekranStandardWholesale: 90,    // Экран 1х1м: ячейки 20 - 45 мм (опт от 20 шт)
+        ekranWholesaleQty: 20,
+
+        donkaPrice: 120,               // Снасть донная "Гума" / "Резинка" (id: 8)
+        donkaWholesale: 80,            // Опт на донную снасть от 20 шт
+
+        dorojkaProfiPrice: 150,        // Сеть дорожка "Профі" / "Профи" (id: 5)
+        dorojkaProfiWholesale: 90      // Опт на дорожку "Профи" от 20 шт
+    };
+
+    const SMALL_MESHES = ['14мм', '16мм', '18мм'];
+
+    function isSmallMesh(mesh) {
+        return SMALL_MESHES.includes(mesh);
+    }
+
+    function getEkranPriceByMesh(mesh) {
+        return isSmallMesh(mesh)
+            ? NEW_PRICES.ekranSmallMesh
+            : NEW_PRICES.ekranStandardMesh;
+    }
+
+    function getEkranWholesaleByMesh(mesh) {
+        return isSmallMesh(mesh)
+            ? NEW_PRICES.ekranSmallMeshWholesale
+            : NEW_PRICES.ekranStandardWholesale;
+    }
+
+    function applyCatalogUpdates() {
+        const isRu = document.documentElement.lang === 'ru';
+
+        // 1. Обновляем данные товаров в productsData
+        if (typeof productsData !== 'undefined') {
+            if (productsData[3]) {
+                productsData[3].price = NEW_PRICES.ekranStandardMesh;
+                productsData[3].wholesalePrice = NEW_PRICES.ekranStandardWholesale;
+                productsData[3].wholesaleQty = NEW_PRICES.ekranWholesaleQty;
+            }
+            if (productsData[5]) {
+                productsData[5].price = NEW_PRICES.dorojkaProfiPrice;
+                productsData[5].wholesalePrice = NEW_PRICES.dorojkaProfiWholesale;
+            }
+            if (productsData[8]) {
+                productsData[8].price = NEW_PRICES.donkaPrice;
+                productsData[8].wholesalePrice = NEW_PRICES.donkaWholesale;
+            }
+        }
+
+        // 2. Экран (id: 3) — убираем ячейку 50мм, обновляем подпись и живую цену при выборе
+        const ekranCard = document.querySelector('.product-card[data-id="3"]');
+        const ekranSelect = document.getElementById('mesh-select-3');
+        const defaultWholesaleText = isRu
+            ? `(опт: ${NEW_PRICES.ekranStandardWholesale} / ${NEW_PRICES.ekranSmallMeshWholesale} грн от 20шт)`
+            : `(опт: ${NEW_PRICES.ekranStandardWholesale} / ${NEW_PRICES.ekranSmallMeshWholesale} грн від 20шт)`;
+
+        if (ekranSelect) {
+            Array.from(ekranSelect.options).forEach(opt => {
+                if (opt.value.includes('50')) opt.remove();
+            });
+
+            ekranSelect.addEventListener('change', function() {
+                if (!ekranCard) return;
+                const priceEl = ekranCard.querySelector('.price');
+
+                if (isSmallMesh(this.value)) {
+                    const wt = isRu
+                        ? `(опт: ${NEW_PRICES.ekranSmallMeshWholesale} грн от 20шт)`
+                        : `(опт: ${NEW_PRICES.ekranSmallMeshWholesale} грн від 20шт)`;
+                    priceEl.innerHTML = `${NEW_PRICES.ekranSmallMesh} грн <span class="wholesale-info">${wt}</span>`;
+                    ekranCard.setAttribute('data-price', NEW_PRICES.ekranSmallMesh);
+                } else if (
+                    this.value !== 'Не обрано' &&
+                    this.value !== 'Не обрана' &&
+                    this.value !== 'Не выбрано' &&
+                    this.value !== 'Не выбрана'
+                ) {
+                    const wt = isRu
+                        ? `(опт: ${NEW_PRICES.ekranStandardWholesale} грн от 20шт)`
+                        : `(опт: ${NEW_PRICES.ekranStandardWholesale} грн від 20шт)`;
+                    priceEl.innerHTML = `${NEW_PRICES.ekranStandardMesh} грн <span class="wholesale-info">${wt}</span>`;
+                    ekranCard.setAttribute('data-price', NEW_PRICES.ekranStandardMesh);
+                } else {
+                    priceEl.innerHTML = `${NEW_PRICES.ekranStandardMesh}–${NEW_PRICES.ekranSmallMesh} грн <span class="wholesale-info">${defaultWholesaleText}</span>`;
+                }
+            });
+        }
+
+        if (ekranCard) {
+            const specsEl = ekranCard.querySelector('.specs');
+            if (specsEl) {
+                specsEl.innerText = isRu
+                    ? 'Леска: 0.18 мм | Ячейка: 14 мм - 45 мм'
+                    : 'Волосінь: 0.18 мм | Вічко: 14 мм - 45 мм';
+            }
+            const priceEl = ekranCard.querySelector('.price');
+            if (priceEl) {
+                priceEl.innerHTML = `${NEW_PRICES.ekranStandardMesh}–${NEW_PRICES.ekranSmallMesh} грн <span class="wholesale-info">${defaultWholesaleText}</span>`;
+            }
+            ekranCard.setAttribute('data-price', NEW_PRICES.ekranStandardMesh);
+        }
+
+        // Обновляем описание в модалке экрана (details-modal-3)
+        const ekranModal = document.getElementById('details-modal-3');
+        if (ekranModal) {
+            ekranModal.innerHTML = ekranModal.innerHTML
+                .replace(/50\s*мм/g, '45 мм')
+                .replace(
+                    /130\s*грн/g,
+                    isRu
+                        ? `${NEW_PRICES.ekranStandardMesh} грн (ячейка 20–45 мм) / ${NEW_PRICES.ekranSmallMesh} грн (ячейка 14–18 мм)`
+                        : `${NEW_PRICES.ekranStandardMesh} грн (вічко 20–45 мм) / ${NEW_PRICES.ekranSmallMesh} грн (вічко 14–18 мм)`
+                )
+                .replace(
+                    /90\s*грн/g,
+                    isRu
+                        ? `${NEW_PRICES.ekranStandardWholesale} грн (ячейка 20–45 мм) / ${NEW_PRICES.ekranSmallMeshWholesale} грн (ячейка 14–18 мм)`
+                        : `${NEW_PRICES.ekranStandardWholesale} грн (вічко 20–45 мм) / ${NEW_PRICES.ekranSmallMeshWholesale} грн (вічко 14–18 мм)`
+                );
+        }
+
+        // 3. Сеть дорожка «Профи» (id: 5) — 150 грн
+        const dorojkaCard = document.querySelector('.product-card[data-id="5"]');
+        if (dorojkaCard) {
+            const priceEl = dorojkaCard.querySelector('.price');
+            const wholesaleText = isRu
+                ? `(опт: ${NEW_PRICES.dorojkaProfiWholesale} грн от 20шт)`
+                : `(опт: ${NEW_PRICES.dorojkaProfiWholesale} грн від 20шт)`;
+            if (priceEl) {
+                priceEl.innerHTML = `${NEW_PRICES.dorojkaProfiPrice} грн <span class="wholesale-info">${wholesaleText}</span>`;
+            }
+            dorojkaCard.setAttribute('data-price', NEW_PRICES.dorojkaProfiPrice);
+        }
+        const dorojkaModal = document.getElementById('details-modal-5');
+        if (dorojkaModal) {
+            dorojkaModal.innerHTML = dorojkaModal.innerHTML.replace(/140\s*грн/g, `${NEW_PRICES.dorojkaProfiPrice} грн`);
+        }
+
+        // 4. Снасть донная «Гума» / «Резинка» (id: 8) — 120 грн
+        const donkaCard = document.querySelector('.product-card[data-id="8"]');
+        if (donkaCard) {
+            const priceEl = donkaCard.querySelector('.price');
+            const wholesaleText = isRu
+                ? `(опт: ${NEW_PRICES.donkaWholesale} грн от 20шт)`
+                : `(опт: ${NEW_PRICES.donkaWholesale} грн від 20шт)`;
+            if (priceEl) {
+                priceEl.innerHTML = `${NEW_PRICES.donkaPrice} грн <span class="wholesale-info">${wholesaleText}</span>`;
+            }
+            donkaCard.setAttribute('data-price', NEW_PRICES.donkaPrice);
+        }
+        const donkaModal = document.getElementById('details-modal-8');
+        if (donkaModal) {
+            donkaModal.innerHTML = donkaModal.innerHTML.replace(/110\s*грн/g, `${NEW_PRICES.donkaPrice} грн`);
+        }
+    }
+
+    // 5. Единая функция расчета актуальной цены позиции (розница / опт)
+    function getItemActualPrice(item) {
+        const original = productsData[item.id];
+        if (item.id === 3 && item.mesh) {
+            if (item.quantity >= NEW_PRICES.ekranWholesaleQty) {
+                return getEkranWholesaleByMesh(item.mesh);
+            }
+            return getEkranPriceByMesh(item.mesh);
+        }
+        if (original && original.isWholesale && item.quantity >= original.wholesaleQty) {
+            return original.wholesalePrice;
+        }
+        return item.price || (original ? original.price : 0);
+    }
+
+    // Переопределяем функции корзины для корректного пересчета
+    window.addToCart = function(productId) {
+        const isRu = document.documentElement.lang === 'ru';
+        const product = productsData[productId];
+        if (!product) return;
+
+        let selectedMesh = '';
+        const meshSelect = document.getElementById(`mesh-select-${productId}`);
+        if (meshSelect) {
+            selectedMesh = meshSelect.value;
+            if (
+                selectedMesh === 'Не обрано' ||
+                selectedMesh === 'Не обрана' ||
+                selectedMesh === 'Не выбрано' ||
+                selectedMesh === 'Не выбрана' ||
+                selectedMesh === 'Обрати розмір...' ||
+                selectedMesh === 'Выбрать размер...'
+            ) {
+                showAlertModal(
+                    isRu ? 'Пожалуйста, выберите размер ячейки!' : 'Будь ласка, оберіть розмір вічка!',
+                    isRu ? 'Внимание' : 'Увага',
+                    '⚠️',
+                    true
+                );
+                return;
+            }
+        }
+
+        const itemPrice = (productId === 3 && selectedMesh)
+            ? getEkranPriceByMesh(selectedMesh)
+            : product.price;
+
+        const existingItem = cart.find(item => item.id === productId && item.mesh === selectedMesh);
+        if (existingItem) {
+            existingItem.quantity += 1;
+            existingItem.price = itemPrice;
+        } else {
+            cart.push({
+                id: productId,
+                name: product.name,
+                price: itemPrice,
+                mesh: selectedMesh,
+                quantity: 1
+            });
+        }
+
+        updateCartCount();
+        showAlertModal(
+            isRu ? 'Товар добавлен в корзину' : 'Товар додано в кошик',
+            isRu ? 'Корзина' : 'Кошик',
+            '🛒'
+        );
+    };
+
+    window.getCartTotal = function() {
+        return cart.reduce((sum, item) => sum + getItemActualPrice(item) * item.quantity, 0);
+    };
+
+    window.updateCartUI = function() {
+        const isRu = document.documentElement.lang === 'ru';
+        const container = document.getElementById('cart-items');
+        const totalContainer = document.getElementById('cart-total-price');
+
+        if (cart.length === 0) {
+            container.innerHTML = `<p>${isRu ? 'Корзина пока пуста' : 'Кошик поки порожній'}</p>`;
+            totalContainer.innerText = '0';
+            return;
+        }
+
+        container.innerHTML = '';
+        let totalSum = 0;
+
+        cart.forEach((item, index) => {
+            const currentPrice = getItemActualPrice(item);
+            const sum = currentPrice * item.quantity;
+            totalSum += sum;
+
+            const meshLabel = isRu ? 'Ячейка' : 'Вічко';
+            const nameText = item.mesh ? `${item.name} (${meshLabel}: ${item.mesh})` : item.name;
+            const original = productsData[item.id];
+            const isOptApplied = original && original.isWholesale && item.quantity >= original.wholesaleQty;
+
+            container.innerHTML += `
+                <div class="cart-item-row">
+                    <div>
+                        <strong>${nameText}</strong><br>
+                        <div class="cart-qty-controls">
+                            <button type="button" class="qty-btn" onclick="changeQuantity(${index}, -1)">-</button>
+                            <span class="qty-val">${item.quantity}</span>
+                            <button type="button" class="qty-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                        </div>
+                        <small>${currentPrice} грн${isOptApplied ? ' (опт)' : ''}</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-weight: bold; display: block;">${sum} грн</span>
+                        <button type="button" style="color:red; background:none; border:none; cursor:pointer;" onclick="removeFromCart(${index})">&times;</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        totalContainer.innerText = totalSum;
+    };
+
+    window.sendOrder = function(event) {
+        event.preventDefault();
+        if (cart.length === 0) return;
+        const isRu = document.documentElement.lang === 'ru';
+
+        const totalSumVal = getCartTotal();
+        if (totalSumVal < 500) {
+            const diff = 500 - totalSumVal;
+            showAlertModal(
+                isRu
+                    ? `Минимальная сумма заказа составляет 500 грн. Добавьте товаров еще на ${diff} грн.`
+                    : `Мінімальна сума замовлення становить 500 грн. Додайте товарів ще на ${diff} грн.`,
+                isRu ? 'Минимальный заказ' : 'Мінімальне замовлення',
+                '⚠️',
+                true
+            );
+            return;
+        }
+
+        const submitBtn = document.getElementById('submit-order-btn');
+        const originalBtnText = submitBtn.innerText;
+        submitBtn.innerText = isRu ? 'Отправка...' : 'Відправка...';
+        submitBtn.disabled = true;
+
+        const name = document.getElementById('customer-name').value;
+        const phone = document.getElementById('customer-phone').value;
+        const delivery = document.getElementById('customer-delivery').value;
+
+        let itemsList = '';
+        let totalSum = 0;
+
+        cart.forEach(item => {
+            const currentPrice = getItemActualPrice(item);
+            const sum = currentPrice * item.quantity;
+            totalSum += sum;
+            const meshInfo = item.mesh ? ` (${item.mesh})` : '';
+            itemsList += `• ${item.name}${meshInfo} — ${item.quantity} шт. х ${currentPrice} грн = ${sum} грн\n`;
+        });
+
+        const templateParams = {
+            customer_name: name,
+            customer_phone: phone,
+            customer_delivery: delivery,
+            order_items: itemsList,
+            total_price: totalSum + ' грн'
+        };
+
+        emailjs.send('service_4tsjk8e', 'template_fka3fum', templateParams)
+            .then(function() {
+                cart = [];
+                updateCartCount();
+                toggleCart();
+                document.getElementById('order-form').reset();
+                showAlertModal(
+                    isRu
+                        ? 'Заказ успешно оформлен! Мы свяжемся с вами в ближайшее время.'
+                        : "Замовлення успішно оформлено! Ми зв'яжемося з вами найближчим часом.",
+                    isRu ? 'Заказ принят' : 'Замовлення прийнято',
+                    '🎉'
+                );
+            }, function(error) {
+                showAlertModal(
+                    isRu
+                        ? 'Ошибка при отправке заказа. Попробуйте еще раз или позвоните нам по номеру +38 (050) 043-05-96.'
+                        : 'Помилка при відправці замовлення. Спробуйте ще раз або зателефонуйте нам за номером +38 (050) 043-05-96.',
+                    isRu ? 'Ошибка' : 'Помилка',
+                    '❌',
+                    true
+                );
+                console.error('EmailJS Error:', error);
+            })
+            .finally(function() {
+                submitBtn.innerText = originalBtnText;
+                submitBtn.disabled = false;
+            });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyCatalogUpdates);
+    } else {
+        applyCatalogUpdates();
     }
 })();
